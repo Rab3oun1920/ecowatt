@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoWatt - Profil</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #2ecc71 0%, #3498db 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            color: #2ecc71;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: #7f8c8d;
+        }
+
+        .nav {
+            background: white;
+            padding: 1rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: 500;
+            transition: all 0.3s;
+            background: #ecf0f1;
+        }
+
+        .nav a:hover {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .nav a.active {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #2ecc71 0%, #3498db 100%);
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #2ecc71;
+        }
+
+        .profile-info h2 {
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-info p {
+            opacity: 0.9;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            color: #2c3e50;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        input {
+            padding: 0.75rem;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2ecc71;
+        }
+
+        input:disabled {
+            background: #ecf0f1;
+            cursor: not-allowed;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #27ae60;
+        }
+
+        .btn-secondary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #2980b9;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            padding: 1rem 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        .section-divider {
+            border: none;
+            height: 2px;
+            background: linear-gradient(to right, #2ecc71, #3498db);
+            margin: 2rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // REDIRECTION AUTOMATIQUE VERS ECOWATT.HTML
+        window.location.href = 'http://localhost:8000/ecowatt.html';
+    </script>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <h1>⚡ EcoWatt</h1>
+                <span style="color: #7f8c8d;">Profil</span>
+            </div>
+            <div class="user-info">
+                <span id="headerEmail">Chargement...</span>
+                <button class="logout-btn" onclick="logout()">Déconnexion</button>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav">
+            <a href="ecowatt.html">📊 Dashboard</a>
+            <a href="devices.html">📱 Appareils</a>
+            <a href="billing.html">💰 Factures</a>
+            <a href="profile.html" class="active">👤 Profil</a>
+            <a href="admin.html" id="adminLink" style="display: none;">👑 Admin</a>
+        </div>
+
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="avatar">
+                <span id="avatarIcon">👤</span>
+            </div>
+            <div class="profile-info">
+                <h2 id="profileName">Chargement...</h2>
+                <p id="profileEmail">chargement@ecowatt.com</p>
+                <div class="role-badge" id="roleBadge">Utilisateur</div>
+            </div>
+        </div>
+
+        <!-- Account Information -->
+        <div class="card">
+            <h2>📋 Informations du compte</h2>
+            <div id="accountAlert" class="alert"></div>
+
+            <div class="info-row">
+                <div class="info-label">Nom d'utilisateur</div>
+                <div class="info-value" id="infoUsername">-</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Email</div>
+                <div class="info-value" id="infoEmail">-</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Prénom</div>
+                <div class="info-value" id="infoFirstName">-</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Nom</div>
+                <div class="info-value" id="infoLastName">-</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Date d'inscription</div>
+                <div class="info-value" id="infoCreatedAt">-</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Rôle</div>
+                <div class="info-value" id="infoRole">-</div>
+            </div>
+        </div>
+
+        <!-- Edit Profile -->
+        <div class="card">
+            <h2>✏️ Modifier le profil</h2>
+            <div id="editAlert" class="alert"></div>
+
+            <form id="editForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Prénom</label>
+                        <input type="text" id="editFirstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nom</label>
+                        <input type="text" id="editLastName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="editEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nom d'utilisateur</label>
+                        <input type="text" id="editUsername" required>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetEditForm()">🔄 Réinitialiser</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Change Password -->
+        <div class="card">
+            <h2>🔒 Changer le mot de passe</h2>
+            <div id="passwordAlert" class="alert"></div>
+
+            <form id="passwordForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Mot de passe actuel</label>
+                        <input type="password" id="currentPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nouveau mot de passe</label>
+                        <input type="password" id="newPassword" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirmer mot de passe</label>
+                        <input type="password" id="confirmPassword" required minlength="6">
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">🔑 Changer</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetPasswordForm()">🔄 Réinitialiser</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="card" style="border: 2px solid #e74c3c;">
+            <h2 style="color: #e74c3c;">⚠️ Zone dangereuse</h2>
+            <p style="color: #7f8c8d; margin-bottom: 1rem;">
+                La suppression de votre compte est irréversible. Toutes vos données seront perdues.
+            </p>
+            <button class="btn btn-danger" onclick="deleteAccount()">🗑️ Supprimer le compte</button>
+        </div>
+    </div>
+
+    <script>
+        console.log('🚀 EcoWatt Profile Started');
+
+        const API = 'http://localhost:8000/api';
+        let token = localStorage.getItem('jwt_token');
+        let user = null;
+
+        // Check authentication
+        if (!token) {
+            console.log('❌ No token, redirecting to login');
+            window.location.href = 'ecowatt.html';
+        }
+
+        // Load page
+        window.onload = function() {
+            console.log('✅ Page loaded');
+            loadUser();
+            setupForms();
+        };
+
+        function loadUser() {
+            try {
+                user = JSON.parse(localStorage.getItem('user'));
+                console.log('👤 User:', user);
+
+                // Header
+                document.getElementById('headerEmail').textContent = user.email;
+
+                // Profile header
+                document.getElementById('profileName').textContent = user.firstName + ' ' + user.lastName;
+                document.getElementById('profileEmail').textContent = user.email;
+
+                const role = user.roles && user.roles.includes('ROLE_ADMIN') ? 'Administrateur' : 'Utilisateur';
+                document.getElementById('roleBadge').textContent = role;
+
+                // Show admin link if admin
+                if (user.roles && user.roles.includes('ROLE_ADMIN')) {
+                    document.getElementById('adminLink').style.display = 'block';
+                }
+
+                // Account info
+                document.getElementById('infoUsername').textContent = user.username || '-';
+                document.getElementById('infoEmail').textContent = user.email;
+                document.getElementById('infoFirstName').textContent = user.firstName || '-';
+                document.getElementById('infoLastName').textContent = user.lastName || '-';
+                document.getElementById('infoCreatedAt').textContent = user.createdAt ?
+                    new Date(user.createdAt).toLocaleDateString('fr-FR') :
+                    new Date().toLocaleDateString('fr-FR');
+                document.getElementById('infoRole').textContent = role;
+
+                // Edit form
+                document.getElementById('editFirstName').value = user.firstName || '';
+                document.getElementById('editLastName').value = user.lastName || '';
+                document.getElementById('editEmail').value = user.email;
+                document.getElementById('editUsername').value = user.username || '';
+
+                console.log('✅ User data loaded');
+            } catch (error) {
+                console.error('💥 Error loading user:', error);
+                logout();
+            }
+        }
+
+        function setupForms() {
+            // Edit profile form
+            document.getElementById('editForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                console.log('💾 Saving profile...');
+
+                const firstName = document.getElementById('editFirstName').value;
+                const lastName = document.getElementById('editLastName').value;
+                const email = document.getElementById('editEmail').value;
+                const username = document.getElementById('editUsername').value;
+
+                try {
+                    const response = await fetch(API + '/profile', {
+                        method: 'PUT',
+                        headers: {
+                            'Authorization': 'Bearer ' + token,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ firstName, lastName, email, username })
+                    });
+
+                    if (response.ok) {
+                        const updatedUser = await response.json();
+                        console.log('✅ Profile updated:', updatedUser);
+
+                        // Update local storage
+                        localStorage.setItem('user', JSON.stringify(updatedUser));
+                        user = updatedUser;
+
+                        showAlert('editAlert', 'success', '✅ Profil mis à jour avec succès !');
+                        loadUser();
+                    } else {
+                        throw new Error('Update failed');
+                    }
+                } catch (error) {
+                    console.error('💥 Error updating profile:', error);
+
+                    // Demo mode - update locally
+                    user.firstName = firstName;
+                    user.lastName = lastName;
+                    user.email = email;
+                    user.username = username;
+                    localStorage.setItem('user', JSON.stringify(user));
+
+                    showAlert('editAlert', 'success', '✅ Profil mis à jour (mode démo)');
+                    loadUser();
+                }
+            });
+
+            // Password form
+            document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                console.log('🔑 Changing password...');
+
+                const currentPassword = document.getElementById('currentPassword').value;
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+
+                // Validate
+                if (newPassword !== confirmPassword) {
+                    showAlert('passwordAlert', 'error', '❌ Les mots de passe ne correspondent pas');
+                    return;
+                }
+
+                if (newPassword.length < 6) {
+                    showAlert('passwordAlert', 'error', '❌ Le mot de passe doit contenir au moins 6 caractères');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(API + '/profile/password', {
+                        method: 'PUT',
+                        headers: {
+                            'Authorization': 'Bearer ' + token,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ currentPassword, newPassword })
+                    });
+
+                    if (response.ok) {
+                        console.log('✅ Password changed');
+                        showAlert('passwordAlert', 'success', '✅ Mot de passe changé avec succès !');
+                        resetPasswordForm();
+                    } else {
+                        const data = await response.json();
+                        throw new Error(data.error || 'Password change failed');
+                    }
+                } catch (error) {
+                    console.error('💥 Error changing password:', error);
+                    showAlert('passwordAlert', 'error', '❌ Erreur: ' + error.message);
+                }
+            });
+        }
+
+        function resetEditForm() {
+            console.log('🔄 Resetting edit form');
+            loadUser();
+            showAlert('editAlert', 'success', 'Formulaire réinitialisé');
+        }
+
+        function resetPasswordForm() {
+            console.log('🔄 Resetting password form');
+            document.getElementById('passwordForm').reset();
+            hideAlert('passwordAlert');
+        }
+
+        function deleteAccount() {
+            console.log('🗑️ Delete account requested');
+
+            if (!confirm('⚠️ ATTENTION ! Êtes-vous sûr de vouloir supprimer votre compte ?\n\nCette action est IRRÉVERSIBLE.\n\nToutes vos données seront perdues.')) {
+                return;
+            }
+
+            if (!confirm('Confirmez-vous la suppression définitive de votre compte ?')) {
+                return;
+            }
+
+            // In demo mode, just logout
+            alert('❌ Suppression du compte (mode démo - logout uniquement)');
+            logout();
+        }
+
+        function showAlert(id, type, message) {
+            const alert = document.getElementById(id);
+            alert.className = 'alert alert-' + type + ' show';
+            alert.textContent = message;
+            setTimeout(() => hideAlert(id), 5000);
+        }
+
+        function hideAlert(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        function logout() {
+            console.log('🚪 Logout');
+            localStorage.removeItem('jwt_token');
+            localStorage.removeItem('user');
+            window.location.href = 'ecowatt.html';
+        }
+
+        console.log('✅ Script loaded successfully');
+    </script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Appareils - EcoWatt Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; min-height: 100vh; }
+        .navbar { background: linear-gradient(135deg, #8e44ad 0%, #3498db 100%); color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .nav-brand { font-size: 1.5rem; font-weight: bold; }
+        .nav-menu { display: flex; gap: 2rem; align-items: center; }
+        .nav-menu a { color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 5px; transition: background 0.3s; }
+        .nav-menu a:hover, .nav-menu a.active { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        h1 { color: #2c3e50; }
+        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 5px; cursor: pointer; font-weight: 500; transition: all 0.3s; }
+        .btn-primary { background: #8e44ad; color: white; }
+        .btn-primary:hover { background: #9b59b6; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-success:hover { background: #2ecc71; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-secondary { background: #3498db; color: white; }
+        .btn-secondary:hover { background: #2980b9; }
+        .btn-small { padding: 0.5rem 1rem; font-size: 0.875rem; }
+        .search-box { background: white; padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .search-box input { width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; }
+        .table-container { background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8f9fa; padding: 1rem; text-align: left; font-weight: 600; color: #2c3e50; border-bottom: 2px solid #ecf0f1; }
+        td { padding: 1rem; border-bottom: 1px solid #ecf0f1; }
+        tr:hover { background: #f8f9fa; }
+        .badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem; font-weight: 500; }
+        .badge-ON { background: #d4edda; color: #155724; }
+        .badge-OFF { background: #f8d7da; color: #721c24; }
+        .badge-STANDBY { background: #fff3cd; color: #856404; }
+        .actions { display: flex; gap: 0.5rem; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); overflow-y: auto; }
+        .modal-content { background: white; margin: 2% auto; padding: 0; width: 90%; max-width: 600px; border-radius: 15px; }
+        .modal-header { padding: 1.5rem 2rem; border-bottom: 1px solid #ecf0f1; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h2 { color: #2c3e50; margin: 0; }
+        .modal-body { padding: 2rem; }
+        .close { font-size: 2rem; cursor: pointer; color: #7f8c8d; line-height: 1; }
+        .close:hover { color: #2c3e50; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: #2c3e50; font-weight: 500; }
+        .form-group input, .form-group select { width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #8e44ad; }
+        .form-actions { display: flex; gap: 1rem; margin-top: 2rem; }
+        .loading { text-align: center; padding: 3rem; color: #7f8c8d; }
+        .empty-state { text-align: center; padding: 3rem; color: #7f8c8d; }
+        .logout-btn { background: #e74c3c; color: white; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; font-weight: 500; }
+        .logout-btn:hover { background: #c0392b; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">👑 EcoWatt Admin</div>
+        <div class="nav-menu">
+            <a href="admin-dashboard.html">📊 Dashboard</a>
+            <a href="admin-users.html">👥 Utilisateurs</a>
+            <a href="admin-devices.html" class="active">📱 Appareils</a>
+            <a href="admin-bills.html">💰 Factures</a>
+            <button class="logout-btn" onclick="logout()">Déconnexion</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header">
+            <h1>📱 Gestion des Appareils</h1>
+            <button class="btn btn-primary" onclick="showAddModal()">Ajouter un appareil</button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Rechercher par nom, type ou utilisateur..." onkeyup="filterDevices()">
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Type</th>
+                        <th>Utilisateur</th>
+                        <th>Puissance (kW)</th>
+                        <th>Emplacement</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="devicesTableBody">
+                    <tr><td colspan="8" class="loading">Chargement des appareils...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Ajouter/Modifier -->
+    <div id="deviceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Ajouter un appareil</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="deviceForm" onsubmit="saveDevice(event)">
+                    <input type="hidden" id="deviceId">
+                    <div class="form-group">
+                        <label for="userId">Utilisateur *</label>
+                        <select id="userId" required>
+                            <option value="">Sélectionner un utilisateur</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="name">Nom de l'appareil *</label>
+                        <input type="text" id="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="type">Type *</label>
+                        <select id="type" required>
+                            <option value="">Sélectionner un type</option>
+                            <option value="LIGHT">Lampe</option>
+                            <option value="REFRIGERATOR">Réfrigérateur</option>
+                            <option value="TV">Télévision</option>
+                            <option value="AC">Climatisation</option>
+                            <option value="HEATER">Chauffage</option>
+                            <option value="WASHER">Lave-linge</option>
+                            <option value="DRYER">Sèche-linge</option>
+                            <option value="OTHER">Autre</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="powerRating">Puissance (kW) *</label>
+                        <input type="number" id="powerRating" step="0.1" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Emplacement</label>
+                        <input type="text" id="location" placeholder="Ex: Salon, Cuisine...">
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Statut</label>
+                        <select id="status">
+                            <option value="OFF">Éteint</option>
+                            <option value="ON">Allumé</option>
+                            <option value="STANDBY">En veille</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success">Enregistrer</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('jwt_token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token || !user.id) window.location.href = 'login.html';
+        if (!user.roles || !user.roles.includes('ROLE_ADMIN')) {
+            alert('Accès réservé aux administrateurs');
+            window.location.href = 'user-dashboard.html';
+        }
+
+        let devices = [];
+        let filteredDevices = [];
+        let allUsers = [];
+
+        async function loadUsers() {
+            try {
+                const response = await fetch('http://localhost:8000/api/admin/users', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    allUsers = await response.json();
+                    const userSelect = document.getElementById('userId');
+                    userSelect.innerHTML = '<option value="">Sélectionner un utilisateur</option>' +
+                        allUsers.map(u => `<option value="${u.id}">${u.firstName} ${u.lastName} (${u.email})</option>`).join('');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        async function loadDevices() {
+            try {
+                const response = await fetch('http://localhost:8000/api/admin/devices', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    devices = await response.json();
+                    filteredDevices = devices;
+                    displayDevices();
+                } else if (response.status === 403) {
+                    alert('Accès refusé');
+                    window.location.href = 'user-dashboard.html';
+                } else {
+                    document.getElementById('devicesTableBody').innerHTML = '<tr><td colspan="8" class="empty-state">Erreur lors du chargement</td></tr>';
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                document.getElementById('devicesTableBody').innerHTML = '<tr><td colspan="8" class="empty-state">Erreur de connexion</td></tr>';
+            }
+        }
+
+        function displayDevices() {
+            const tbody = document.getElementById('devicesTableBody');
+
+            if (filteredDevices.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Aucun appareil trouvé</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filteredDevices.map(d => `
+                <tr>
+                    <td>${d.id}</td>
+                    <td>${d.name}</td>
+                    <td>${getTypeLabel(d.type)}</td>
+                    <td>${d.user.name}<br><small style="color: #7f8c8d;">${d.user.email}</small></td>
+                    <td>${d.powerRating} kW</td>
+                    <td>${d.location || '-'}</td>
+                    <td><span class="badge badge-${d.status}">${getStatusLabel(d.status)}</span></td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-secondary btn-small" onclick="editDevice(${d.id})">Modifier</button>
+                            <button class="btn btn-danger btn-small" onclick="deleteDevice(${d.id})">Supprimer</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterDevices() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            filteredDevices = devices.filter(d =>
+                d.name.toLowerCase().includes(search) ||
+                d.type.toLowerCase().includes(search) ||
+                d.user.name.toLowerCase().includes(search) ||
+                d.user.email.toLowerCase().includes(search) ||
+                (d.location && d.location.toLowerCase().includes(search))
+            );
+            displayDevices();
+        }
+
+        function showAddModal() {
+            document.getElementById('modalTitle').textContent = 'Ajouter un appareil';
+            document.getElementById('deviceForm').reset();
+            document.getElementById('deviceId').value = '';
+            document.getElementById('deviceModal').style.display = 'block';
+        }
+
+        function editDevice(id) {
+            const d = devices.find(device => device.id === id);
+            if (!d) return;
+
+            document.getElementById('modalTitle').textContent = 'Modifier l\'appareil';
+            document.getElementById('deviceId').value = d.id;
+            document.getElementById('userId').value = d.user.id;
+            document.getElementById('name').value = d.name;
+            document.getElementById('type').value = d.type;
+            document.getElementById('powerRating').value = d.powerRating;
+            document.getElementById('location').value = d.location || '';
+            document.getElementById('status').value = d.status;
+            document.getElementById('deviceModal').style.display = 'block';
+        }
+
+        async function saveDevice(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('deviceId').value;
+            const data = {
+                userId: parseInt(document.getElementById('userId').value),
+                name: document.getElementById('name').value,
+                type: document.getElementById('type').value,
+                powerRating: parseFloat(document.getElementById('powerRating').value),
+                location: document.getElementById('location').value,
+                status: document.getElementById('status').value
+            };
+
+            const url = id ? `http://localhost:8000/api/admin/devices/${id}` : 'http://localhost:8000/api/admin/devices';
+            const method = id ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert(id ? 'Appareil modifié avec succès' : 'Appareil créé avec succès');
+                    closeModal();
+                    await loadDevices();
+                } else {
+                    const error = await response.json();
+                    alert('Erreur: ' + (error.error || 'Erreur lors de la sauvegarde'));
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur de connexion');
+            }
+        }
+
+        async function deleteDevice(id) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cet appareil?')) return;
+
+            try {
+                const response = await fetch(`http://localhost:8000/api/admin/devices/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    alert('Appareil supprimé avec succès');
+                    await loadDevices();
+                } else {
+                    const error = await response.json();
+                    alert('Erreur: ' + (error.error || 'Erreur lors de la suppression'));
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur de connexion');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('deviceModal').style.display = 'none';
+        }
+
+        function getTypeLabel(type) {
+            const labels = {
+                'LIGHT': 'Lampe',
+                'REFRIGERATOR': 'Réfrigérateur',
+                'TV': 'Télévision',
+                'AC': 'Climatisation',
+                'HEATER': 'Chauffage',
+                'WASHER': 'Lave-linge',
+                'DRYER': 'Sèche-linge',
+                'OTHER': 'Autre'
+            };
+            return labels[type] || type;
+        }
+
+        function getStatusLabel(status) {
+            const labels = {
+                'ON': 'Allumé',
+                'OFF': 'Éteint',
+                'STANDBY': 'En veille'
+            };
+            return labels[status] || status;
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/';
+        }
+
+        loadUsers();
+        loadDevices();
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('deviceModal');
+            if (event.target === modal) closeModal();
+        }
+    </script>
+</body>
+</html>

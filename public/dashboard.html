@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoWatt - Dashboard</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <script>
+        // REDIRECTION AUTOMATIQUE VERS ECOWATT.HTML
+        window.location.href = 'http://localhost:8000/ecowatt.html';
+    </script>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="logo">⚡ EcoWatt</div>
+            <div class="user-info">
+                <span id="userName">Utilisateur</span>
+                <button id="logoutBtn" class="btn btn-secondary">Déconnexion</button>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item active">
+                    <span>📊</span> Dashboard
+                </a>
+                <a href="devices.html" class="nav-item">
+                    <span>🔌</span> Appareils
+                </a>
+                <a href="billing.html" class="nav-item">
+                    <span>💰</span> Factures
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <span>👤</span> Profil
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Real-time Consumption -->
+            <section class="consumption-realtime">
+                <h2>Consommation en temps réel</h2>
+                <div class="realtime-display">
+                    <div class="consumption-value">
+                        <span id="currentConsumption">0</span>
+                        <span class="unit">kWh</span>
+                    </div>
+                    <div class="active-devices">
+                        <span id="activeDevicesCount">0</span> appareils actifs
+                    </div>
+                </div>
+            </section>
+
+            <!-- Statistics Cards -->
+            <section class="stats-cards">
+                <div class="stat-card">
+                    <h3>Aujourd'hui</h3>
+                    <div class="stat-value" id="todayConsumption">0 kWh</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Cette semaine</h3>
+                    <div class="stat-value" id="weekConsumption">0 kWh</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Ce mois</h3>
+                    <div class="stat-value" id="monthConsumption">0 kWh</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Coût estimé</h3>
+                    <div class="stat-value" id="estimatedCost">0 €</div>
+                </div>
+            </section>
+
+            <!-- Consumption Chart -->
+            <section class="chart-section">
+                <h2>Consommation des 7 derniers jours</h2>
+                <canvas id="consumptionChart"></canvas>
+            </section>
+
+            <!-- Active Devices -->
+            <section class="devices-section">
+                <h2>Appareils actifs</h2>
+                <div id="activeDevicesList" class="devices-list">
+                    <!-- Loaded dynamically -->
+                </div>
+            </section>
+
+            <!-- Recent Alerts -->
+            <section class="alerts-section">
+                <h2>Dernières alertes</h2>
+                <div id="alertsList" class="alerts-list">
+                    <!-- Loaded dynamically -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

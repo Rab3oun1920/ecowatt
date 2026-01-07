@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mon Profil - EcoWatt</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f7fa; }
+        .navbar { background: linear-gradient(135deg, #2ecc71 0%, #3498db 100%); color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .nav-brand { font-size: 1.5rem; font-weight: bold; }
+        .nav-menu { display: flex; gap: 2rem; align-items: center; }
+        .nav-menu a { color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 5px; }
+        .nav-menu a:hover, .nav-menu a.active { background: rgba(255,255,255,0.2); }
+        .container { max-width: 800px; margin: 2rem auto; padding: 0 2rem; }
+        h1 { color: #2c3e50; margin-bottom: 2rem; }
+        .profile-card { background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 2rem; }
+        .profile-header { text-align: center; margin-bottom: 2rem; }
+        .profile-avatar { width: 100px; height: 100px; background: linear-gradient(135deg, #2ecc71 0%, #3498db 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: white; margin: 0 auto 1rem; }
+        .profile-info { margin-top: 2rem; }
+        .info-item { padding: 1rem; border-bottom: 1px solid #ecf0f1; display: flex; justify-content: space-between; align-items: center; }
+        .info-item:last-child { border-bottom: none; }
+        .info-label { color: #7f8c8d; font-weight: 500; }
+        .info-value { color: #2c3e50; }
+        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 5px; cursor: pointer; font-weight: 500; transition: all 0.3s; }
+        .btn-primary { background: #2ecc71; color: white; }
+        .btn-primary:hover { background: #27ae60; }
+        .btn-secondary { background: #3498db; color: white; }
+        .btn-secondary:hover { background: #2980b9; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .logout-btn { background: #e74c3c; color: white; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; }
+        .action-buttons { display: flex; gap: 1rem; justify-content: center; margin-top: 2rem; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+        .modal-content { background: white; margin: 5% auto; padding: 2rem; width: 90%; max-width: 500px; border-radius: 15px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .modal-header h2 { color: #2c3e50; }
+        .close { font-size: 2rem; cursor: pointer; color: #7f8c8d; }
+        .close:hover { color: #2c3e50; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: #2c3e50; font-weight: 500; }
+        .form-group input { width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; }
+        .form-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+        .loading { text-align: center; padding: 2rem; color: #7f8c8d; }
+        .stats-section { background: #f8f9fa; padding: 1.5rem; border-radius: 10px; margin-top: 1rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        .stat-item { text-align: center; }
+        .stat-item .value { font-size: 1.5rem; font-weight: bold; color: #2ecc71; }
+        .stat-item .label { color: #7f8c8d; font-size: 0.875rem; margin-top: 0.25rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">⚡ EcoWatt</div>
+        <div class="nav-menu">
+            <a href="user-dashboard.html">📊 Dashboard</a>
+            <a href="user-devices.html">📱 Appareils</a>
+            <a href="user-bills.html">💰 Factures</a>
+            <a href="user-profile.html" class="active">👤 Profil</a>
+            <button class="logout-btn" onclick="logout()">Déconnexion</button>
+        </div>
+    </nav>
+    <div class="container">
+        <h1>👤 Mon Profil</h1>
+        <div class="profile-card" id="profileCard">
+            <div class="loading">Chargement du profil...</div>
+        </div>
+    </div>
+
+    <!-- Modal Modifier Profil -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Modifier mon profil</h2>
+                <span class="close" onclick="closeEditModal()">&times;</span>
+            </div>
+            <form id="editForm" onsubmit="saveProfile(event)">
+                <div class="form-group">
+                    <label for="firstName">Prénom *</label>
+                    <input type="text" id="firstName" required>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Nom *</label>
+                    <input type="text" id="lastName" required>
+                </div>
+                <div class="form-group">
+                    <label for="username">Nom d'utilisateur *</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="address">Adresse</label>
+                    <input type="text" id="address">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Changer Mot de Passe -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Changer mon mot de passe</h2>
+                <span class="close" onclick="closePasswordModal()">&times;</span>
+            </div>
+            <form id="passwordForm" onsubmit="changePassword(event)">
+                <div class="form-group">
+                    <label for="currentPassword">Mot de passe actuel *</label>
+                    <input type="password" id="currentPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">Nouveau mot de passe *</label>
+                    <input type="password" id="newPassword" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirmer le mot de passe *</label>
+                    <input type="password" id="confirmPassword" required minlength="6">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Changer</button>
+                    <button type="button" class="btn btn-secondary" onclick="closePasswordModal()">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('jwt_token');
+        if (!token) window.location.href = 'login.html';
+
+        let userProfile = null;
+
+        // Charger le profil
+        async function loadProfile() {
+            try {
+                const response = await fetch('http://localhost:8000/api/user/profile', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    userProfile = await response.json();
+                    displayProfile();
+                } else {
+                    document.getElementById('profileCard').innerHTML =
+                        '<div class="loading">Erreur lors du chargement du profil</div>';
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                document.getElementById('profileCard').innerHTML =
+                    '<div class="loading">Erreur de connexion au serveur</div>';
+            }
+        }
+
+        // Afficher le profil
+        function displayProfile() {
+            const fullName = `${userProfile.firstName} ${userProfile.lastName}`;
+            const memberSince = new Date(userProfile.createdAt).toLocaleDateString('fr-FR', {
+                month: 'long',
+                year: 'numeric'
+            });
+
+            document.getElementById('profileCard').innerHTML = `
+                <div class="profile-header">
+                    <div class="profile-avatar">👤</div>
+                    <h2>${fullName}</h2>
+                    <p style="color: #7f8c8d;">${userProfile.email}</p>
+                </div>
+                <div class="profile-info">
+                    <div class="info-item">
+                        <span class="info-label">Nom d'utilisateur</span>
+                        <span class="info-value">${userProfile.username}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email</span>
+                        <span class="info-value">${userProfile.email}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Prénom</span>
+                        <span class="info-value">${userProfile.firstName}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Nom</span>
+                        <span class="info-value">${userProfile.lastName}</span>
+                    </div>
+                    ${userProfile.address ? `
+                    <div class="info-item">
+                        <span class="info-label">Adresse</span>
+                        <span class="info-value">${userProfile.address}</span>
+                    </div>
+                    ` : ''}
+                    <div class="info-item">
+                        <span class="info-label">Rôle</span>
+                        <span class="info-value">${userProfile.roles.includes('ROLE_ADMIN') ? 'Administrateur' : 'Utilisateur'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Membre depuis</span>
+                        <span class="info-value">${memberSince}</span>
+                    </div>
+                </div>
+                <div class="stats-section">
+                    <h3 style="margin-bottom: 1rem; color: #2c3e50;">Statistiques</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="value">${userProfile.devicesCount || 0}</div>
+                            <div class="label">Appareils</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="value">${userProfile.billsCount || 0}</div>
+                            <div class="label">Factures</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="showEditModal()">Modifier mon profil</button>
+                    <button class="btn btn-secondary" onclick="showPasswordModal()">Changer le mot de passe</button>
+                </div>
+            `;
+        }
+
+        // Afficher le modal de modification
+        function showEditModal() {
+            document.getElementById('firstName').value = userProfile.firstName;
+            document.getElementById('lastName').value = userProfile.lastName;
+            document.getElementById('username').value = userProfile.username;
+            document.getElementById('email').value = userProfile.email;
+            document.getElementById('address').value = userProfile.address || '';
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        // Fermer le modal de modification
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        // Sauvegarder le profil
+        async function saveProfile(event) {
+            event.preventDefault();
+
+            const data = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                username: document.getElementById('username').value,
+                email: document.getElementById('email').value,
+                address: document.getElementById('address').value
+            };
+
+            try {
+                const response = await fetch('http://localhost:8000/api/user/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    alert('Profil mis à jour avec succès!');
+                    closeEditModal();
+
+                    // Mettre à jour les données locales
+                    const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+                    localUser.firstName = result.user.firstName;
+                    localUser.lastName = result.user.lastName;
+                    localUser.username = result.user.username;
+                    localUser.email = result.user.email;
+                    localStorage.setItem('user', JSON.stringify(localUser));
+
+                    await loadProfile();
+                } else {
+                    const error = await response.json();
+                    alert('Erreur: ' + (error.error || 'Erreur lors de la mise à jour'));
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur de connexion');
+            }
+        }
+
+        // Afficher le modal de changement de mot de passe
+        function showPasswordModal() {
+            document.getElementById('passwordForm').reset();
+            document.getElementById('passwordModal').style.display = 'block';
+        }
+
+        // Fermer le modal de mot de passe
+        function closePasswordModal() {
+            document.getElementById('passwordModal').style.display = 'none';
+        }
+
+        // Changer le mot de passe
+        async function changePassword(event) {
+            event.preventDefault();
+
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (newPassword !== confirmPassword) {
+                alert('Les mots de passe ne correspondent pas!');
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/api/user/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        currentPassword: currentPassword,
+                        newPassword: newPassword
+                    })
+                });
+
+                if (response.ok) {
+                    alert('Mot de passe changé avec succès!');
+                    closePasswordModal();
+                } else {
+                    const error = await response.json();
+                    alert('Erreur: ' + (error.error || 'Erreur lors du changement de mot de passe'));
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur de connexion');
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/';
+        }
+
+        // Charger le profil au démarrage
+        loadProfile();
+
+        // Fermer les modals en cliquant en dehors
+        window.onclick = function(event) {
+            const editModal = document.getElementById('editModal');
+            const passwordModal = document.getElementById('passwordModal');
+
+            if (event.target === editModal) {
+                closeEditModal();
+            }
+            if (event.target === passwordModal) {
+                closePasswordModal();
+            }
+        }
+    </script>
+</body>
+</html>

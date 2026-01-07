@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir /B)",
+      "Bash(composer require:*)",
+      "Bash(php -m:*)",
+      "Bash(php bin/console doctrine:database:create:*)",
+      "Bash(php bin/console make:migration:*)",
+      "Bash(php bin/console doctrine:migrations:migrate:*)",
+      "Bash(php bin/console:*)",
+      "Bash(curl -X POST http://localhost:8000/api/register -H \"Content-Type: application/json\" -d \"{\"\"email\"\":\"\"rawen@ecowatt.com\"\",\"\"password\"\":\"\"rawen2026\"\",\"\"username\"\":\"\"rawen\"\",\"\"firstName\"\":\"\"Rawen\"\",\"\"lastName\"\":\"\"Toumi\"\"}\")",
+      "Bash(curl:*)",
+      "Bash(cat:*)",
+      "Bash(ls:*)",
+      "Bash(dir:*)",
+      "Bash(php -S:*)",
+      "Bash(php reset_password.php:*)",
+      "Bash(grep:*)",
+      "Bash(php create_api_admin.php:*)",
+      "Bash(del create_api_admin.php)"
+    ]
+  }
+}

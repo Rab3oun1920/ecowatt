@@ -1,0 +1,71 @@
+security:
+    password_hashers:
+        App\Entity\Utilisateur:
+            algorithm: auto
+        App\Entity\Api\User:
+            algorithm: auto
+
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\Utilisateur
+                property: email
+        api_user_provider:
+            entity:
+                class: App\Entity\Api\User
+                property: email
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler|_wdt)/
+            security: false
+
+        # API Login endpoint (no authentication required)
+        api_login:
+            pattern: ^/api/login
+            stateless: true
+            security: false
+
+        # API Register endpoint (no authentication required)
+        api_register:
+            pattern: ^/api/register
+            stateless: true
+            security: false
+
+        # API endpoints (JWT authentication required)
+        api:
+            pattern: ^/api
+            stateless: true
+            provider: api_user_provider
+            jwt: ~
+
+        # Legacy frontend (keep for backward compatibility)
+        main:
+            lazy: true
+            provider: app_user_provider
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                default_target_path: app_dashboard
+                enable_csrf: false
+            logout:
+                path: app_logout
+                target: app_home
+
+    access_control:
+        # API routes
+        - { path: ^/api/login, roles: PUBLIC_ACCESS }
+        - { path: ^/api/register, roles: PUBLIC_ACCESS }
+        - { path: ^/api, roles: ROLE_USER }
+
+        # Legacy frontend routes
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/dashboard, roles: ROLE_USER }
+        - { path: ^/appareil, roles: ROLE_USER }
+        - { path: ^/lieu, roles: ROLE_USER }
+        - { path: ^/facture, roles: ROLE_USER }
+        - { path: ^/alerte, roles: ROLE_USER }
+        - { path: ^/statistique, roles: ROLE_USER }
+
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_USER]

@@ -1,0 +1,106 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard - EcoWatt{% endblock %}
+
+{% block body %}
+<h1 class="text-white mb-4"><i class="bi bi-speedometer2"></i> Tableau de bord</h1>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center p-4 bg-primary text-white">
+            <h3>{{ totalAppareils }}</h3>
+            <p class="mb-0">Appareils total</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-4 bg-success text-white">
+            <h3>{{ appareilsAllumes }}</h3>
+            <p class="mb-0">Allumés</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-4 bg-warning text-white">
+            <h3>{{ consommationTotale|number_format(2) }} kWh</h3>
+            <p class="mb-0">Consommation</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-4 bg-info text-white">
+            <h3>{{ derniereFacture ? derniereFacture.montantTotal ~ ' DH' : 'N/A' }}</h3>
+            <p class="mb-0">Dernière facture</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <h5>Consommation des 7 derniers jours</h5>
+            <canvas id="consoChart"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4">
+            <h5>Top Consommateurs</h5>
+            {% for appareil in topConsommateurs %}
+                <div class="mb-2">
+                    <strong>{{ appareil.nom }}</strong>
+                    <div class="progress">
+                        <div class="progress-bar" style="width: {{ (appareil.consommationHoraire / topConsommateurs[0].consommationHoraire) * 100 }}%"></div>
+                    </div>
+                    <small>{{ appareil.consommationHoraire }} kWh/h</small>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-4">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h5>Alertes récentes</h5>
+            {% for alerte in alertes %}
+                <div class="alert alert-{{ alerte.niveauBadge }}">
+                    <i class="bi {{ alerte.typeIcon }}"></i> {{ alerte.message }}
+                </div>
+            {% else %}
+                <p>Aucune alerte</p>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h5>Mes appareils</h5>
+            {% for appareil in appareils %}
+                <div class="d-flex justify-content-between align-items-center mb-2 p-2 border-bottom">
+                    <div>
+                        <i class="bi {{ appareil.iconByType }}"></i> {{ appareil.nom }}
+                    </div>
+                    <span class="badge bg-{{ appareil.statutBadge }}">{{ appareil.statut }}</span>
+                </div>
+            {% endfor %}
+            <a href="{{ path('app_appareil_index') }}" class="btn btn-sm btn-outline-primary mt-2">Voir tous</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+const ctx = document.getElementById('consoChart');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ chartData.labels|json_encode|raw }},
+        datasets: [{
+            label: 'Consommation (kWh)',
+            data: {{ chartData.data|json_encode|raw }},
+            borderColor: '#2ecc71',
+            backgroundColor: 'rgba(46, 204, 113, 0.1)',
+            tension: 0.4
+        }]
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes Appareils - EcoWatt</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f7fa; }
+        .navbar { background: linear-gradient(135deg, #2ecc71 0%, #3498db 100%); color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .nav-brand { font-size: 1.5rem; font-weight: bold; }
+        .nav-menu { display: flex; gap: 2rem; align-items: center; }
+        .nav-menu a { color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 5px; }
+        .nav-menu a:hover, .nav-menu a.active { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; }
+        h1 { color: #2c3e50; margin-bottom: 2rem; }
+        .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 5px; cursor: pointer; font-weight: 500; transition: all 0.3s; }
+        .btn-primary { background: #2ecc71; color: white; }
+        .btn-primary:hover { background: #27ae60; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-secondary { background: #3498db; color: white; }
+        .btn-secondary:hover { background: #2980b9; }
+        .btn-small { padding: 0.5rem 1rem; font-size: 0.875rem; }
+        .devices-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .device-card { background: white; padding: 1.5rem; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: relative; }
+        .device-card h3 { color: #2c3e50; margin-bottom: 1rem; }
+        .device-status { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem; font-weight: 500; }
+        .status-ON { background: #d4edda; color: #155724; }
+        .status-OFF { background: #f8d7da; color: #721c24; }
+        .status-STANDBY { background: #fff3cd; color: #856404; }
+        .device-info { margin-top: 1rem; color: #7f8c8d; }
+        .device-actions { margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .logout-btn { background: #e74c3c; color: white; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+        .modal-content { background: white; margin: 5% auto; padding: 2rem; width: 90%; max-width: 500px; border-radius: 15px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .modal-header h2 { color: #2c3e50; }
+        .close { font-size: 2rem; cursor: pointer; color: #7f8c8d; }
+        .close:hover { color: #2c3e50; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: #2c3e50; font-weight: 500; }
+        .form-group input, .form-group select { width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; }
+        .form-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+        .loading { text-align: center; padding: 2rem; color: #7f8c8d; }
+        .empty-state { text-align: center; padding: 3rem; color: #7f8c8d; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">⚡ EcoWatt</div>
+        <div class="nav-menu">
+            <a href="user-dashboard.html">📊 Dashboard</a>
+            <a href="user-devices.html" class="active">📱 Appareils</a>
+            <a href="user-bills.html">💰 Factures</a>
+            <a href="user-profile.html">👤 Profil</a>
+            <button class="logout-btn" onclick="logout()">Déconnexion</button>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="header-actions">
+            <h1>📱 Mes Appareils</h1>
+            <button class="btn btn-primary" onclick="showAddDeviceModal()">Ajouter un appareil</button>
+        </div>
+        <div id="devicesContainer" class="devices-grid">
+            <div class="loading">Chargement des appareils...</div>
+        </div>
+    </div>
+
+    <!-- Modal Ajouter/Modifier Appareil -->
+    <div id="deviceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Ajouter un appareil</h2>
+                <span class="close" onclick="closeDeviceModal()">&times;</span>
+            </div>
+            <form id="deviceForm" onsubmit="saveDevice(event)">
+                <input type="hidden" id="deviceId">
+                <div class="form-group">
+                    <label for="deviceName">Nom de l'appareil *</label>
+                    <input type="text" id="deviceName" required>
+                </div>
+                <div class="form-group">
+                    <label for="deviceType">Type *</label>
+                    <select id="deviceType" required>
+                        <option value="">Sélectionner un type</option>
+                        <option value="LIGHT">Lampe</option>
+                        <option value="REFRIGERATOR">Réfrigérateur</option>
+                        <option value="TV">Télévision</option>
+                        <option value="AC">Climatisation</option>
+                        <option value="HEATER">Chauffage</option>
+                        <option value="WASHER">Lave-linge</option>
+                        <option value="DRYER">Sèche-linge</option>
+                        <option value="OTHER">Autre</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="devicePower">Puissance (kW) *</label>
+                    <input type="number" id="devicePower" step="0.1" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="deviceLocation">Emplacement</label>
+                    <input type="text" id="deviceLocation" placeholder="Ex: Salon, Cuisine, Chambre...">
+                </div>
+                <div class="form-group">
+                    <label for="deviceStatus">Statut</label>
+                    <select id="deviceStatus">
+                        <option value="OFF">Éteint</option>
+                        <option value="ON">Allumé</option>
+                        <option value="STANDBY">En veille</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeDeviceModal()">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('jwt_token');
+        if (!token) window.location.href = 'login.html';
+
+        let devices = [];
+
+        // Charger les appareils
+        async function loadDevices() {
+            try {
+                const response = await fetch('http://localhost:8000/api/devices', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    devices = await response.json();
+                    displayDevices();
+                } else {
+                    console.error('Erreur lors du chargement des appareils');
+                    document.getElementById('devicesContainer').innerHTML =
+                        '<div class="empty-state">Erreur lors du chargement des appareils</div>';
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                document.getElementById('devicesContainer').innerHTML =
+                    '<div class="empty-state">Erreur de connexion au serveur</div>';
+            }
+        }
+
+        // Afficher les appareils
+        function displayDevices() {
+            const container = document.getElementById('devicesContainer');
+
+            if (devices.length === 0) {
+                container.innerHTML = '<div class="empty-state">Aucun appareil enregistré. Ajoutez votre premier appareil!</div>';
+                return;
+            }
+
+            container.innerHTML = devices.map(device => `
+                <div class="device-card">
+                    <h3>${getDeviceIcon(device.type)} ${device.name}</h3>
+                    <span class="device-status status-${device.status}">${getStatusLabel(device.status)}</span>
+                    <div class="device-info">
+                        <div>Type: ${getTypeLabel(device.type)}</div>
+                        <div>Puissance: ${device.powerRating} kW</div>
+                        ${device.location ? `<div>Emplacement: ${device.location}</div>` : ''}
+                    </div>
+                    <div class="device-actions">
+                        <button class="btn btn-secondary btn-small" onclick="toggleDevice(${device.id})">
+                            ${device.status === 'ON' ? 'Éteindre' : 'Allumer'}
+                        </button>
+                        <button class="btn btn-primary btn-small" onclick="editDevice(${device.id})">Modifier</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteDevice(${device.id})">Supprimer</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Toggle device status
+        async function toggleDevice(id) {
+            try {
+                const response = await fetch(`http://localhost:8000/api/devices/${id}/toggle`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    await loadDevices();
+                } else {
+                    alert('Erreur lors du changement de statut');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur de connexion');
+            }
+        }
+
+        // Afficher modal d'ajout
+        function showAddDeviceModal() {
+            document.getElementById('modalTitle').textContent = 'Ajouter un appareil';
+            document.getElementById('deviceForm').reset();
+            document.getElementById('deviceId').value = '';
+            document.getElementById('deviceModal').style.display = 'block';
+        }
+
+        // Modifier un appareil
+        function editDevice(id) {
+            const device = devices.find(d => d.id === id);
+            if (!device) return;
+
+            document.getElementById('modalTitle').textContent = 'Modifier l\'appareil';
+            document.getElementById('deviceId').value = device.id;
+            document.getElementById('deviceName').value = device.name;
+            document.getElementById('deviceType').value = device.type;
+            document.getElementById('devicePower').value = device.powerRating;
+            document.getElementById('deviceLocation').value = device.location || '';
+            document.getElementById('deviceStatus').value = device.status;
+            document.getElementById('deviceModal').style.display = 'block';
+        }
+
+        // Sauvegarder un appareil
+        async function saveDevice(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('deviceId').value;
+            const data = {
+                name: document.getElementById('deviceName').value,
+                type: document.getElementById('deviceType').value,
+                powerRating: parseFloat(document.getElementById('devicePower').value),
+                location: document.getElementById('deviceLocation').value,
+                status: document.getElementById('deviceStatus').value
+            };
+
+            const url = id
+                ? `http://localhost:8000/api/devices/${id}`
+                : 'http://localhost:8000/api/devices';
+
+            const method = id ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    closeDeviceModal();
+                    await loadDevices();
+                } else {
+                    const error = await response.json();
+                    alert('Erreur: ' + (error.error || 'Erreur lors de la sauvegarde'));
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur de connexion');
+            }
+        }
+
+        // Supprimer un appareil
+        async function deleteDevice(id) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cet appareil?')) return;
+
+            try {
+                const response = await fetch(`http://localhost:8000/api/devices/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    await loadDevices();
+                } else {
+                    alert('Erreur lors de la suppression');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur de connexion');
+            }
+        }
+
+        // Fermer le modal
+        function closeDeviceModal() {
+            document.getElementById('deviceModal').style.display = 'none';
+        }
+
+        // Utilitaires
+        function getDeviceIcon(type) {
+            const icons = {
+                'LIGHT': '💡',
+                'REFRIGERATOR': '❄️',
+                'TV': '📺',
+                'AC': '❄️',
+                'HEATER': '🔥',
+                'WASHER': '🌀',
+                'DRYER': '🌬️',
+                'OTHER': '📱'
+            };
+            return icons[type] || '📱';
+        }
+
+        function getTypeLabel(type) {
+            const labels = {
+                'LIGHT': 'Lampe',
+                'REFRIGERATOR': 'Réfrigérateur',
+                'TV': 'Télévision',
+                'AC': 'Climatisation',
+                'HEATER': 'Chauffage',
+                'WASHER': 'Lave-linge',
+                'DRYER': 'Sèche-linge',
+                'OTHER': 'Autre'
+            };
+            return labels[type] || type;
+        }
+
+        function getStatusLabel(status) {
+            const labels = {
+                'ON': 'Allumé',
+                'OFF': 'Éteint',
+                'STANDBY': 'En veille'
+            };
+            return labels[status] || status;
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/';
+        }
+
+        // Charger les appareils au démarrage
+        loadDevices();
+
+        // Fermer le modal en cliquant en dehors
+        window.onclick = function(event) {
+            const modal = document.getElementById('deviceModal');
+            if (event.target === modal) {
+                closeDeviceModal();
+            }
+        }
+    </script>
+</body>
+</html>

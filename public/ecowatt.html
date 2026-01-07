@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoWatt - Version Finale</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #2ecc71 0%, #3498db 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .logo { text-align: center; margin-bottom: 2rem; }
+        .logo h1 { font-size: 3rem; color: #2ecc71; margin-bottom: 0.5rem; }
+        .logo p { color: #7f8c8d; }
+
+        h2 { text-align: center; color: #2c3e50; margin-bottom: 1.5rem; }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        .alert.error { background: #fee; color: #e74c3c; }
+        .alert.success { background: #efe; color: #2ecc71; }
+        .alert.show { display: block; }
+
+        .form-group { margin-bottom: 1.5rem; }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2ecc71;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover { background: #27ae60; }
+        button:disabled { background: #95a5a6; cursor: not-allowed; }
+
+        .logout-btn { background: #e74c3c; margin-top: 1rem; }
+        .logout-btn:hover { background: #c0392b; }
+
+        .hidden { display: none; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .stat-card {
+            background: #ecf0f1;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #7f8c8d;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            color: #2ecc71;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .admin-badge {
+            background: #3498db;
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .user-info {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 1rem;
+        }
+
+        .nav {
+            display: flex;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            flex: 1;
+            min-width: 120px;
+            padding: 0.75rem 1rem;
+            background: #ecf0f1;
+            color: #2c3e50;
+            text-decoration: none;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .nav a:hover {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .nav a.active {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .loading { text-align: center; color: #7f8c8d; padding: 2rem; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <!-- Login Page -->
+        <div id="loginPage">
+            <div class="logo">
+                <h1>⚡ EcoWatt</h1>
+                <p>Système intelligent de gestion de l'énergie</p>
+            </div>
+
+            <h2>Connexion</h2>
+
+            <div id="loginError" class="alert error"></div>
+            <div id="loginSuccess" class="alert success"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" value="rawen@ecowatt.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="password" value="rawen2026" required>
+                </div>
+
+                <button type="submit" id="loginBtn">Se connecter</button>
+            </form>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboardPage" class="hidden">
+            <div class="logo">
+                <h1>⚡ EcoWatt</h1>
+                <p>Dashboard</p>
+            </div>
+
+            <h2>Bienvenue <span id="userName"></span>!</h2>
+
+            <div class="user-info">
+                Connecté en tant que: <strong id="userEmail"></strong>
+            </div>
+
+            <div id="adminBadge" class="admin-badge hidden">
+                👑 Panel Administrateur
+            </div>
+
+            <!-- Navigation -->
+            <div class="nav">
+                <a href="ecowatt.html" class="active">📊 Dashboard</a>
+                <a href="devices.html">📱 Appareils</a>
+                <a href="billing.html">💰 Factures</a>
+                <a href="profile.html">👤 Profil</a>
+                <a href="admin.html" id="adminLink" class="hidden">👑 Admin</a>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Consommation</h3>
+                    <div class="value" id="consumption">-- kWh</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Appareils</h3>
+                    <div class="value" id="devices">--</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Ce mois</h3>
+                    <div class="value" id="month">-- kWh</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Coût</h3>
+                    <div class="value" id="cost">-- €</div>
+                </div>
+            </div>
+
+            <button class="logout-btn" onclick="logout()">Déconnexion</button>
+        </div>
+
+        <!-- Loading Page -->
+        <div id="loadingPage" class="loading hidden">
+            <p>⏳ Chargement...</p>
+        </div>
+    </div>
+
+    <script>
+        console.log('🚀 EcoWatt Application Started');
+
+        const API = 'http://localhost:8000/api';
+        let token = localStorage.getItem('jwt_token');
+        let user = null;
+
+        // Au chargement
+        window.onload = function() {
+            console.log('✅ Page loaded');
+            if (token) {
+                console.log('✅ Token found, loading dashboard');
+                loadDashboard();
+            } else {
+                console.log('ℹ️ No token, showing login');
+                showLogin();
+            }
+        };
+
+        // Form login
+        document.getElementById('loginForm').onsubmit = async function(e) {
+            e.preventDefault();
+            console.log('🔐 Login attempt...');
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('loginBtn');
+
+            btn.disabled = true;
+            btn.textContent = 'Connexion...';
+
+            try {
+                console.log('📡 Sending request to:', API + '/login');
+
+                const response = await fetch(API + '/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                console.log('📥 Response status:', response.status);
+
+                const data = await response.json();
+                console.log('📦 Response data:', data);
+
+                if (response.ok && data.token) {
+                    console.log('✅ Login successful!');
+                    token = data.token;
+                    user = data.user;
+                    localStorage.setItem('jwt_token', token);
+                    localStorage.setItem('user', JSON.stringify(user));
+                    showSuccess('Connexion réussie !');
+                    setTimeout(loadDashboard, 1000);
+                } else {
+                    console.error('❌ Login failed:', data);
+                    showError(data.error || 'Identifiants incorrects');
+                    btn.disabled = false;
+                    btn.textContent = 'Se connecter';
+                }
+            } catch (error) {
+                console.error('💥 Error:', error);
+                showError('Erreur de connexion. Vérifiez que le serveur est démarré.');
+                btn.disabled = false;
+                btn.textContent = 'Se connecter';
+            }
+        };
+
+        async function loadDashboard() {
+            console.log('📊 Loading dashboard...');
+            showLoading();
+
+            try {
+                user = JSON.parse(localStorage.getItem('user'));
+                console.log('👤 User:', user);
+
+                document.getElementById('userName').textContent = user.firstName || user.username;
+                document.getElementById('userEmail').textContent = user.email;
+
+                // Admin badge
+                if (user.roles && user.roles.includes('ROLE_ADMIN')) {
+                    console.log('👑 Admin detected');
+                    document.getElementById('adminBadge').classList.remove('hidden');
+                    document.getElementById('adminLink').classList.remove('hidden');
+                }
+
+                // Load stats
+                console.log('📡 Loading stats...');
+
+                const [statsRes, currentRes] = await Promise.all([
+                    fetch(API + '/consumption/stats', {
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    }),
+                    fetch(API + '/consumption/current', {
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    })
+                ]);
+
+                if (statsRes.ok) {
+                    const stats = await statsRes.json();
+                    console.log('📈 Stats:', stats);
+                    document.getElementById('month').textContent = stats.month.toFixed(2) + ' kWh';
+                    document.getElementById('cost').textContent = (stats.month * 0.15).toFixed(2) + ' €';
+                }
+
+                if (currentRes.ok) {
+                    const current = await currentRes.json();
+                    console.log('⚡ Current:', current);
+                    document.getElementById('consumption').textContent = current.current.toFixed(2) + ' kWh';
+                    document.getElementById('devices').textContent = current.activeDevices;
+                }
+
+                showDashboard();
+                console.log('✅ Dashboard loaded');
+
+            } catch (error) {
+                console.error('💥 Error loading dashboard:', error);
+                showError('Erreur de chargement');
+                logout();
+            }
+        }
+
+        function logout() {
+            console.log('🚪 Logout');
+            localStorage.removeItem('jwt_token');
+            localStorage.removeItem('user');
+            token = null;
+            user = null;
+            showLogin();
+        }
+
+        function showLogin() {
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('dashboardPage').classList.add('hidden');
+            document.getElementById('loadingPage').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('dashboardPage').classList.remove('hidden');
+            document.getElementById('loadingPage').classList.add('hidden');
+        }
+
+        function showLoading() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('dashboardPage').classList.add('hidden');
+            document.getElementById('loadingPage').classList.remove('hidden');
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('loginError');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 5000);
+        }
+
+        function showSuccess(msg) {
+            const el = document.getElementById('loginSuccess');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 3000);
+        }
+
+        console.log('✅ Script loaded successfully');
+    </script>
+</body>
+</html>

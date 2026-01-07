@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription - EcoWatt{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-5">
+            <h2 class="text-center mb-4"><i class="bi bi-person-plus"></i> Inscription</h2>
+            {{ form_start(form) }}
+                {{ form_row(form.email) }}
+                {{ form_row(form.password.first) }}
+                {{ form_row(form.password.second) }}
+                {{ form_row(form.nom) }}
+                {{ form_row(form.prenom) }}
+                {{ form_row(form.telephone) }}
+                {{ form_row(form.adresse) }}
+                {{ form_row(form.typeLogement) }}
+                <button type="submit" class="btn btn-primary w-100 mt-3">S'inscrire</button>
+            {{ form_end(form) }}
+            <div class="text-center mt-3">
+                <a href="{{ path('app_login') }}">Déjà un compte ? Se connecter</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

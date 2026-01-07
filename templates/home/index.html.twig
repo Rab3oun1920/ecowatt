@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - EcoWatt{% endblock %}
+
+{% block body %}
+<div class="text-center text-white mb-5">
+    <h1 class="display-3 fw-bold mb-4">
+        <i class="bi bi-lightning-charge-fill"></i> EcoWatt
+    </h1>
+    <p class="lead fs-3">Système Intelligent de Gestion de l'Énergie</p>
+    <p class="fs-5">Surveillez, contrôlez et optimisez votre consommation électrique en temps réel</p>
+    <div class="mt-5">
+        <a href="{{ path('app_register') }}" class="btn btn-light btn-lg mx-2">
+            <i class="bi bi-person-plus"></i> Commencer gratuitement
+        </a>
+        <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-lg mx-2">
+            <i class="bi bi-box-arrow-in-right"></i> Se connecter
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 my-5">
+    <div class="col-md-4">
+        <div class="card h-100 text-center p-4">
+            <i class="bi bi-graph-up display-1 text-success mb-3"></i>
+            <h3>Surveillance en temps réel</h3>
+            <p>Suivez votre consommation énergétique en direct avec des graphiques détaillés</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center p-4">
+            <i class="bi bi-lightning-charge display-1 text-warning mb-3"></i>
+            <h3>Contrôle intelligent</h3>
+            <p>Gérez vos appareils connectés et programmez leur fonctionnement</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center p-4">
+            <i class="bi bi-piggy-bank display-1 text-info mb-3"></i>
+            <h3>Économies garanties</h3>
+            <p>Recevez des recommandations personnalisées pour réduire votre facture</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
